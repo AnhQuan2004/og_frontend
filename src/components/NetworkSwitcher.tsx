@@ -1,24 +1,27 @@
-import React, { useState } from 'react';
-import { useWallet } from '../contexts/WalletContext';
-import { Button } from './ui/button';
-import { AlertCircle, Loader2 } from 'lucide-react';
-import { QSAGA_NETWORK } from '../utils/contractUtils';
+import React, { useState } from "react";
+import { useWallet } from "../contexts/WalletContext";
+import { Button } from "./ui/button";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { ZG_NETWORK } from "../utils/contractUtils";
 
 export const NetworkSwitcher: React.FC = () => {
-  const { switchNetwork, networkName, isConnected, isCorrectNetwork, error } = useWallet();
+  const { switchNetwork, networkName, isConnected, isCorrectNetwork, error } =
+    useWallet();
   const [isChanging, setIsChanging] = useState(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
 
   const handleSwitchToQSaga = async () => {
     if (!isConnected) return;
-    
+
     try {
       setIsChanging(true);
       setNetworkError(null);
-      await switchNetwork(QSAGA_NETWORK);
+      await switchNetwork(ZG_NETWORK);
     } catch (err) {
-      console.error('Network switch error:', err);
-      setNetworkError(err instanceof Error ? err.message : 'Failed to switch network');
+      console.error("Network switch error:", err);
+      setNetworkError(
+        err instanceof Error ? err.message : "Failed to switch network"
+      );
     } finally {
       setIsChanging(false);
     }
@@ -52,7 +55,7 @@ export const NetworkSwitcher: React.FC = () => {
                 Switching...
               </>
             ) : (
-              'Switch to QSaga'
+              "Switch to QSaga"
             )}
           </Button>
         )}
@@ -73,12 +76,23 @@ export const NetworkSwitcher: React.FC = () => {
       <div className="p-3 border rounded-md bg-slate-50">
         <h3 className="text-sm font-medium mb-2">QSaga Network Details</h3>
         <ul className="text-xs space-y-1 text-slate-700">
-          <li><span className="font-medium">Chain ID:</span> {QSAGA_NETWORK.chainId}</li>
-          <li><span className="font-medium">RPC URL:</span> {QSAGA_NETWORK.rpcUrls[0]}</li>
-          <li><span className="font-medium">Currency:</span> {QSAGA_NETWORK.nativeCurrency.symbol}</li>
-          <li><span className="font-medium">Explorer:</span> {QSAGA_NETWORK.blockExplorerUrls[0]}</li>
+          <li>
+            <span className="font-medium">Chain ID:</span> {ZG_NETWORK.chainId}
+          </li>
+          <li>
+            <span className="font-medium">RPC URL:</span>{" "}
+            {ZG_NETWORK.rpcUrls[0]}
+          </li>
+          <li>
+            <span className="font-medium">Currency:</span>{" "}
+            {ZG_NETWORK.nativeCurrency.symbol}
+          </li>
+          <li>
+            <span className="font-medium">Explorer:</span>{" "}
+            {ZG_NETWORK.blockExplorerUrls[0]}
+          </li>
         </ul>
       </div>
     </div>
   );
-}; 
+};

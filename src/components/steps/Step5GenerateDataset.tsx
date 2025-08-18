@@ -1,8 +1,21 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, Download, Store, CheckCircle, AlertCircle, Gift } from "lucide-react";
+import {
+  Sparkles,
+  Download,
+  Store,
+  CheckCircle,
+  AlertCircle,
+  Gift,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MintNFTAfterGeneration } from "@/components/MintNFTAfterGeneration";
@@ -74,31 +87,38 @@ export const Step5GenerateDataset = ({
     startGeneration();
   }, []);
 
+  useEffect(() => {
+    console.log("Download URL updated:", downloadUrl);
+  }, [downloadUrl]);
+
   const startGeneration = async () => {
     setStatus("generating");
     setProgress(0);
     setGeneratedRows(0);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/generate-and-mint`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          sample_size: sampleSize,
-          domain: "medical",
-          dataset_name: datasetName,
-          description: description,
-          visibility: visibility,
-          price_usdc: parseFloat(price),
-          max_tokens: parseInt(maxTokens),
-          output_format: "Structured JSON",
-          source_dataset: "galileo-ai/medical_transcription_40",
-          ai_model: model,
-          input_text: prompt,
-        }),
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/generate-and-mint`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            sample_size: sampleSize,
+            domain: "medical",
+            dataset_name: datasetName,
+            description: description,
+            visibility: visibility,
+            price_usdc: parseFloat(price),
+            max_tokens: parseInt(maxTokens),
+            output_format: "Structured JSON",
+            source_dataset: "galileo-ai/medical_transcription_40",
+            ai_model: model,
+            input_text: prompt,
+          }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Generation failed");
@@ -110,7 +130,7 @@ export const Step5GenerateDataset = ({
         setDownloadUrl(data.irys_links.content_url);
         setSyntheticData(data.data);
         setApiResponse(data);
-        
+
         // Simulate progress for now, as the API is not streaming progress
         for (let i = 0; i <= 100; i += 2) {
           setProgress(i);
@@ -159,7 +179,7 @@ export const Step5GenerateDataset = ({
             Your synthetic medical dataset is being generated using AI.
           </CardDescription>
         </CardHeader>
-        
+
         <CardContent className="space-y-6">
           {status === "generating" && (
             <div className="space-y-4">
@@ -172,21 +192,31 @@ export const Step5GenerateDataset = ({
                   </p>
                 </div>
               </div>
-              
+
               <Progress value={progress} className="w-full h-3" />
-              
+
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div className="p-3 bg-muted/50 rounded-lg">
-                  <p className="text-2xl font-bold text-primary">{Math.floor(progress)}%</p>
+                  <p className="text-2xl font-bold text-primary">
+                    {Math.floor(progress)}%
+                  </p>
                   <p className="text-xs text-muted-foreground">Complete</p>
                 </div>
                 <div className="p-3 bg-muted/50 rounded-lg">
-                  <p className="text-2xl font-bold text-primary">{generatedRows}</p>
-                  <p className="text-xs text-muted-foreground">Rows Generated</p>
+                  <p className="text-2xl font-bold text-primary">
+                    {generatedRows}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Rows Generated
+                  </p>
                 </div>
                 <div className="p-3 bg-muted/50 rounded-lg">
-                  <p className="text-2xl font-bold text-primary">~{Math.ceil((100 - progress) * 0.3)}m</p>
-                  <p className="text-xs text-muted-foreground">Time Remaining</p>
+                  <p className="text-2xl font-bold text-primary">
+                    ~{Math.ceil((100 - progress) * 0.3)}m
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Time Remaining
+                  </p>
                 </div>
               </div>
             </div>
@@ -206,28 +236,51 @@ export const Step5GenerateDataset = ({
                   <table className="w-full">
                     <thead className="bg-muted/30">
                       <tr>
-                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">Original Text</th>
-                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">Synthetic Transcription</th>
-                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">Medical Specialty</th>
-                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">Explanation</th>
+                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                          Original Text
+                        </th>
+                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                          Synthetic Transcription
+                        </th>
+                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                          Medical Specialty
+                        </th>
+                        <th className="text-left p-3 text-sm font-medium text-muted-foreground">
+                          Explanation
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {syntheticData.slice(0, 5).map((row, index) => (
-                        <tr key={index} className={index % 2 === 0 ? "bg-background" : "bg-muted/20"}>
+                        <tr
+                          key={index}
+                          className={
+                            index % 2 === 0 ? "bg-background" : "bg-muted/20"
+                          }
+                        >
                           <td className="p-3 text-sm max-w-md">
                             <div className="truncate" title={row.original_text}>
                               {row.original_text}
                             </div>
                           </td>
                           <td className="p-3 text-sm max-w-md">
-                            <div className="truncate" title={row.synthetic_output.synthetic_transcription}>
+                            <div
+                              className="truncate"
+                              title={
+                                row.synthetic_output.synthetic_transcription
+                              }
+                            >
                               {row.synthetic_output.synthetic_transcription}
                             </div>
                           </td>
-                          <td className="p-3 text-sm">{row.synthetic_output.medical_specialty}</td>
+                          <td className="p-3 text-sm">
+                            {row.synthetic_output.medical_specialty}
+                          </td>
                           <td className="p-3 text-sm max-w-md">
-                            <div className="truncate" title={row.synthetic_output.explanation}>
+                            <div
+                              className="truncate"
+                              title={row.synthetic_output.explanation}
+                            >
                               {row.synthetic_output.explanation}
                             </div>
                           </td>
@@ -241,7 +294,7 @@ export const Step5GenerateDataset = ({
               {/* NFT Minting Section */}
               {apiResponse && !mintingComplete && (
                 <div className="my-6">
-                  <MintNFTAfterGeneration 
+                  <MintNFTAfterGeneration
                     apiResponse={apiResponse}
                     onMintSuccess={handleMintSuccess}
                     onMintError={handleMintError}
@@ -260,16 +313,18 @@ export const Step5GenerateDataset = ({
                   <Download className="w-4 h-4 mr-2" />
                   Download Dataset
                 </Button>
-                
+
                 <Button
                   onClick={listOnMarketplace}
                   variant="outline"
                   className="w-full"
                   size="lg"
-                  disabled={status !== 'success'}
+                  disabled={status !== "success"}
                 >
                   <Store className="w-4 h-4 mr-2" />
-                  {mintingComplete ? "View Your NFT in Marketplace" : "Browse Marketplace"}
+                  {mintingComplete
+                    ? "View Your NFT in Marketplace"
+                    : "Browse Marketplace"}
                 </Button>
               </div>
             </div>
@@ -279,7 +334,8 @@ export const Step5GenerateDataset = ({
             <Alert className="border-red-200 bg-red-50">
               <AlertCircle className="h-4 w-4 text-red-600" />
               <AlertDescription className="text-red-800">
-                <strong>Generation failed.</strong><br />
+                <strong>Generation failed.</strong>
+                <br />
                 Please check your configuration and try again.
               </AlertDescription>
             </Alert>
@@ -292,10 +348,7 @@ export const Step5GenerateDataset = ({
           <Button onClick={onBack} variant="outline">
             Back
           </Button>
-          <Button 
-            onClick={() => window.location.reload()}
-            variant="outline"
-          >
+          <Button onClick={() => window.location.reload()} variant="outline">
             Start New Generation
           </Button>
         </div>

@@ -1,43 +1,45 @@
-import { ethers } from 'ethers';
-import contractABI from '../abi.json';
-import { defineChain } from 'viem';
+import { ethers } from "ethers";
+import contractABI from "../abi.json";
+import { defineChain } from "viem";
 
 // You should set this in your .env file
 // We'll use a default value for development
-export const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS || '0x36D65942d98b6Ed2CA01A1f85e7ca7afA1C04CE6';
+export const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS || "";
 
 // Define the QSaga network parameters
-export const QSAGA_NETWORK = {
-  chainId: '2752562277992000', // Decimal format
-  chainName: 'QSaga',
+export const ZG_NETWORK = {
+  chainId: "16601", // Decimal format
+  chainName: "Zero Gravity",
   nativeCurrency: {
-    name: 'Saga',
-    symbol: 'SQA',
+    name: "0G",
+    symbol: "0G",
     decimals: 18,
   },
-  rpcUrls: ['https://asga-2752562277992000-1.jsonrpc.sagarpc.io'],
-  blockExplorerUrls: ['https://asga-2752562277992000-1.sagaexplorer.io'],
+  rpcUrls: ["evmrpc-testnet.0g.ai"],
+  blockExplorerUrls: ["chainscan-galileo.0g.ai"],
 };
 
 // Define the QSaga chain for wagmi/viem
 export const qsagaChain = defineChain({
-  id: Number(QSAGA_NETWORK.chainId),
-  name: QSAGA_NETWORK.chainName,
-  nativeCurrency: QSAGA_NETWORK.nativeCurrency,
+  id: Number(ZG_NETWORK.chainId),
+  name: ZG_NETWORK.chainName,
+  nativeCurrency: ZG_NETWORK.nativeCurrency,
   rpcUrls: {
     default: {
-      http: QSAGA_NETWORK.rpcUrls,
+      http: ZG_NETWORK.rpcUrls,
     },
     public: {
-      http: QSAGA_NETWORK.rpcUrls,
+      http: ZG_NETWORK.rpcUrls,
     },
   },
-  blockExplorers: QSAGA_NETWORK.blockExplorerUrls?.[0] ? {
-    default: {
-      name: 'QSaga Explorer',
-      url: QSAGA_NETWORK.blockExplorerUrls[0],
-    },
-  } : undefined,
+  blockExplorers: ZG_NETWORK.blockExplorerUrls?.[0]
+    ? {
+        default: {
+          name: "QSaga Explorer",
+          url: ZG_NETWORK.blockExplorerUrls[0],
+        },
+      }
+    : undefined,
 });
 
 /**
@@ -46,8 +48,11 @@ export const qsagaChain = defineChain({
  * @returns Hex chain ID with 0x prefix
  */
 export const getHexChainId = (decimalChainId: string | number): string => {
-  const chainIdNum = typeof decimalChainId === 'string' ? parseInt(decimalChainId) : decimalChainId;
-  return '0x' + chainIdNum.toString(16);
+  const chainIdNum =
+    typeof decimalChainId === "string"
+      ? parseInt(decimalChainId)
+      : decimalChainId;
+  return "0x" + chainIdNum.toString(16);
 };
 
 /**
@@ -55,28 +60,30 @@ export const getHexChainId = (decimalChainId: string | number): string => {
  * @param signer - Ethers signer
  * @returns Promise that resolves when the network is correct
  */
-export const ensureCorrectNetwork = async (signer: ethers.Signer): Promise<void> => {
+export const ensureCorrectNetwork = async (
+  signer: ethers.Signer
+): Promise<void> => {
   try {
     const chainId = await signer.getChainId();
-    const expectedChainId = parseInt(QSAGA_NETWORK.chainId);
-    
+    const expectedChainId = parseInt(ZG_NETWORK.chainId);
+
     if (chainId !== expectedChainId) {
       // Try to switch to the QSaga network
       try {
         await (window.ethereum as any).request({
-          method: 'wallet_switchEthereumChain',
-          params: [{ chainId: getHexChainId(QSAGA_NETWORK.chainId) }],
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: getHexChainId(ZG_NETWORK.chainId) }],
         });
       } catch (switchError: any) {
         // This error code indicates that the chain has not been added to MetaMask
         if (switchError.code === 4902) {
           const networkConfig = {
-            ...QSAGA_NETWORK,
-            chainId: getHexChainId(QSAGA_NETWORK.chainId)
+            ...ZG_NETWORK,
+            chainId: getHexChainId(ZG_NETWORK.chainId),
           };
-          
+
           await (window.ethereum as any).request({
-            method: 'wallet_addEthereumChain',
+            method: "wallet_addEthereumChain",
             params: [networkConfig],
           });
         } else {
@@ -85,8 +92,8 @@ export const ensureCorrectNetwork = async (signer: ethers.Signer): Promise<void>
       }
     }
   } catch (error) {
-    console.error('Failed to ensure correct network:', error);
-    throw new Error('Please connect to the QSaga network to continue');
+    console.error("Failed to ensure correct network:", error);
+    throw new Error("Please connect to the QSaga network to continue");
   }
 };
 
@@ -96,9 +103,9 @@ export const ensureCorrectNetwork = async (signer: ethers.Signer): Promise<void>
  */
 export const getProvider = (): ethers.providers.Web3Provider => {
   if (!window.ethereum) {
-    throw new Error('MetaMask is not installed');
+    throw new Error("MetaMask is not installed");
   }
-  
+
   // Create a provider without specifying network options
   return new ethers.providers.Web3Provider(window.ethereum);
 };
@@ -128,15 +135,16 @@ export const getReadOnlyContract = (provider: ethers.providers.Provider) => {
  */
 export const formatBytes32 = (hash: string): string => {
   let contentHashBytes32 = hash;
-  if (!contentHashBytes32.startsWith('0x')) {
-    contentHashBytes32 = '0x' + contentHashBytes32;
+  if (!contentHashBytes32.startsWith("0x")) {
+    contentHashBytes32 = "0x" + contentHashBytes32;
   }
-  
+
   // Pad to 32 bytes if needed
-  while (contentHashBytes32.length < 66) { // 0x + 64 chars
-    contentHashBytes32 += '0';
+  while (contentHashBytes32.length < 66) {
+    // 0x + 64 chars
+    contentHashBytes32 += "0";
   }
-  
+
   return contentHashBytes32;
 };
 
@@ -153,27 +161,29 @@ export const sendTransaction = async (
   data: string
 ): Promise<string> => {
   if (!window.ethereum) {
-    throw new Error('MetaMask is not installed');
+    throw new Error("MetaMask is not installed");
   }
-  
+
   try {
     // Get current chain ID
-    const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+    const chainId = await window.ethereum.request({ method: "eth_chainId" });
     console.log("Current chain ID:", chainId);
-    
+
     // Send transaction
     const txHash = await window.ethereum.request({
-      method: 'eth_sendTransaction',
-      params: [{
-        from,
-        to,
-        data
-      }]
+      method: "eth_sendTransaction",
+      params: [
+        {
+          from,
+          to,
+          data,
+        },
+      ],
     });
-    
+
     return txHash;
   } catch (error) {
-    console.error('Error sending transaction:', error);
+    console.error("Error sending transaction:", error);
     throw error;
   }
 };
@@ -196,11 +206,11 @@ export const extractTokenIdFromLogs = (
         const ethersLog = {
           ...log,
           topics: log.topics || [],
-          data: log.data || '0x'
+          data: log.data || "0x",
         };
-        
+
         const parsedLog = contractInterface.parseLog(ethersLog);
-        if (parsedLog.name === 'MetadataMinted' && parsedLog.args.tokenId) {
+        if (parsedLog.name === "MetadataMinted" && parsedLog.args.tokenId) {
           return parsedLog.args.tokenId.toString();
         }
       } catch (e) {
@@ -210,7 +220,7 @@ export const extractTokenIdFromLogs = (
     }
     return null;
   } catch (error) {
-    console.error('Error extracting token ID from logs:', error);
+    console.error("Error extracting token ID from logs:", error);
     return null;
   }
 };
@@ -237,57 +247,58 @@ export const mintMetadataNFT = async (
 ) => {
   // First ensure we're on the correct network
   await ensureCorrectNetwork(signer);
-  
+
   // Format content hash as bytes32
   const contentHashBytes32 = formatBytes32(metadata.contentHash);
-  
+
   // Filter out empty tags
-  const filteredTags = metadata.tags.filter(tag => tag.trim() !== '');
-  
+  const filteredTags = metadata.tags.filter((tag) => tag.trim() !== "");
+
   // Convert createdAt to number if it's a string
-  const createdAt = typeof metadata.createdAt === 'string' 
-    ? parseInt(metadata.createdAt) 
-    : metadata.createdAt;
-  
+  const createdAt =
+    typeof metadata.createdAt === "string"
+      ? parseInt(metadata.createdAt)
+      : metadata.createdAt;
+
   try {
     console.log("Minting a new metadata NFT...");
 
     // Get contract instance
     const contract = getContract(signer);
-    
+
     // Get sender address
     const from = await signer.getAddress();
-    
+
     // Encode function data
-    const data = contract.interface.encodeFunctionData('mintMetadataNFT', [
+    const data = contract.interface.encodeFunctionData("mintMetadataNFT", [
       metadata.sourceUrl,
       contentHashBytes32,
       metadata.contentLink,
       metadata.embedVectorId,
       createdAt,
       filteredTags,
-      metadata.tokenURI
+      metadata.tokenURI,
     ]);
-    
+
     // Send transaction using window.ethereum directly
     const txHash = await sendTransaction(from, CONTRACT_ADDRESS, data);
     console.log("Transaction sent:", txHash);
-    
+
     // Wait for transaction to be mined
     const provider = getProvider();
     const receipt = await provider.waitForTransaction(txHash);
     console.log("Transaction mined:", receipt);
-    
+
     // Extract token ID from logs
     const tokenId = extractTokenIdFromLogs(receipt, contract.interface);
-    
+
     return {
       receipt,
       txHash,
-      tokenId
+      tokenId,
     };
   } catch (error) {
-    console.error('Error in mintMetadataNFT:', error);
+    console.error("Error in mintMetadataNFT:", error);
     throw error;
   }
 };
@@ -298,11 +309,13 @@ export const mintMetadataNFT = async (
  * @param tokenId - Token ID
  * @returns Metadata
  */
-export const getMetadata = async (provider: ethers.providers.Provider, tokenId: string | number) => {
+export const getMetadata = async (
+  provider: ethers.providers.Provider,
+  tokenId: string | number
+) => {
   const contract = getReadOnlyContract(provider);
   return contract.getMetadata(tokenId);
 };
-
 
 /**
  * Get metadata by creator
@@ -310,11 +323,13 @@ export const getMetadata = async (provider: ethers.providers.Provider, tokenId: 
  * @param creator - Creator address
  * @returns Array of metadata IDs
  */
-export const getMetadataByCreator = async (provider: ethers.providers.Provider, creator: string) => {
+export const getMetadataByCreator = async (
+  provider: ethers.providers.Provider,
+  creator: string
+) => {
   const contract = getReadOnlyContract(provider);
   return contract.getMetadataByCreator(creator);
 };
-
 
 /**
  * Get admin address
@@ -342,7 +357,10 @@ export const getOwner = async (provider: ethers.providers.Provider) => {
  * @param address - Address to check
  * @returns Balance
  */
-export const getBalanceOf = async (provider: ethers.providers.Provider, address: string) => {
+export const getBalanceOf = async (
+  provider: ethers.providers.Provider,
+  address: string
+) => {
   const contract = getReadOnlyContract(provider);
   return contract.balanceOf(address);
 };
@@ -353,7 +371,10 @@ export const getBalanceOf = async (provider: ethers.providers.Provider, address:
  * @param tokenId - Token ID
  * @returns Owner address
  */
-export const getOwnerOf = async (provider: ethers.providers.Provider, tokenId: string | number) => {
+export const getOwnerOf = async (
+  provider: ethers.providers.Provider,
+  tokenId: string | number
+) => {
   const contract = getReadOnlyContract(provider);
   return contract.ownerOf(tokenId);
 };
@@ -364,7 +385,10 @@ export const getOwnerOf = async (provider: ethers.providers.Provider, tokenId: s
  * @param tokenId - Token ID
  * @returns Token URI
  */
-export const getTokenURI = async (provider: ethers.providers.Provider, tokenId: string | number) => {
+export const getTokenURI = async (
+  provider: ethers.providers.Provider,
+  tokenId: string | number
+) => {
   const contract = getReadOnlyContract(provider);
   return contract.tokenURI(tokenId);
 };
@@ -382,25 +406,28 @@ export const approve = async (
   tokenId: string | number
 ) => {
   await ensureCorrectNetwork(signer);
-  
+
   try {
     const contract = getContract(signer);
     const from = await signer.getAddress();
-    
-    const data = contract.interface.encodeFunctionData('approve', [to, tokenId]);
-    
+
+    const data = contract.interface.encodeFunctionData("approve", [
+      to,
+      tokenId,
+    ]);
+
     const txHash = await sendTransaction(from, CONTRACT_ADDRESS, data);
     console.log("Approve transaction sent:", txHash);
-    
+
     const provider = getProvider();
     const receipt = await provider.waitForTransaction(txHash);
-    
+
     return {
       receipt,
-      txHash
+      txHash,
     };
   } catch (error) {
-    console.error('Error approving token:', error);
+    console.error("Error approving token:", error);
     throw error;
   }
 };
@@ -411,7 +438,10 @@ export const approve = async (
  * @param tokenId - Token ID
  * @returns Approved address
  */
-export const getApproved = async (provider: ethers.providers.Provider, tokenId: string | number) => {
+export const getApproved = async (
+  provider: ethers.providers.Provider,
+  tokenId: string | number
+) => {
   const contract = getReadOnlyContract(provider);
   return contract.getApproved(tokenId);
 };
@@ -429,25 +459,28 @@ export const setApprovalForAll = async (
   approved: boolean
 ) => {
   await ensureCorrectNetwork(signer);
-  
+
   try {
     const contract = getContract(signer);
     const from = await signer.getAddress();
-    
-    const data = contract.interface.encodeFunctionData('setApprovalForAll', [operator, approved]);
-    
+
+    const data = contract.interface.encodeFunctionData("setApprovalForAll", [
+      operator,
+      approved,
+    ]);
+
     const txHash = await sendTransaction(from, CONTRACT_ADDRESS, data);
     console.log("Set approval for all transaction sent:", txHash);
-    
+
     const provider = getProvider();
     const receipt = await provider.waitForTransaction(txHash);
-    
+
     return {
       receipt,
-      txHash
+      txHash,
     };
   } catch (error) {
-    console.error('Error setting approval for all:', error);
+    console.error("Error setting approval for all:", error);
     throw error;
   }
 };
@@ -483,25 +516,29 @@ export const transferFrom = async (
   tokenId: string | number
 ) => {
   await ensureCorrectNetwork(signer);
-  
+
   try {
     const contract = getContract(signer);
     const sender = await signer.getAddress();
-    
-    const data = contract.interface.encodeFunctionData('transferFrom', [from, to, tokenId]);
-    
+
+    const data = contract.interface.encodeFunctionData("transferFrom", [
+      from,
+      to,
+      tokenId,
+    ]);
+
     const txHash = await sendTransaction(sender, CONTRACT_ADDRESS, data);
     console.log("Transfer transaction sent:", txHash);
-    
+
     const provider = getProvider();
     const receipt = await provider.waitForTransaction(txHash);
-    
+
     return {
       receipt,
-      txHash
+      txHash,
     };
   } catch (error) {
-    console.error('Error transferring token:', error);
+    console.error("Error transferring token:", error);
     throw error;
   }
 };
@@ -523,30 +560,36 @@ export const safeTransferFrom = async (
   data?: string
 ) => {
   await ensureCorrectNetwork(signer);
-  
+
   try {
     const contract = getContract(signer);
     const sender = await signer.getAddress();
-    
+
     let txData;
     if (data) {
-      txData = contract.interface.encodeFunctionData('safeTransferFrom(address,address,uint256,bytes)', [from, to, tokenId, data]);
+      txData = contract.interface.encodeFunctionData(
+        "safeTransferFrom(address,address,uint256,bytes)",
+        [from, to, tokenId, data]
+      );
     } else {
-      txData = contract.interface.encodeFunctionData('safeTransferFrom(address,address,uint256)', [from, to, tokenId]);
+      txData = contract.interface.encodeFunctionData(
+        "safeTransferFrom(address,address,uint256)",
+        [from, to, tokenId]
+      );
     }
-    
+
     const txHash = await sendTransaction(sender, CONTRACT_ADDRESS, txData);
     console.log("Safe transfer transaction sent:", txHash);
-    
+
     const provider = getProvider();
     const receipt = await provider.waitForTransaction(txHash);
-    
+
     return {
       receipt,
-      txHash
+      txHash,
     };
   } catch (error) {
-    console.error('Error safe transferring token:', error);
+    console.error("Error safe transferring token:", error);
     throw error;
   }
 };
@@ -591,27 +634,32 @@ export const supportsInterface = async (
  * @param newOwner - New owner address
  * @returns Transaction receipt
  */
-export const transferOwnership = async (signer: ethers.Signer, newOwner: string) => {
+export const transferOwnership = async (
+  signer: ethers.Signer,
+  newOwner: string
+) => {
   await ensureCorrectNetwork(signer);
-  
+
   try {
     const contract = getContract(signer);
     const from = await signer.getAddress();
-    
-    const data = contract.interface.encodeFunctionData('transferOwnership', [newOwner]);
-    
+
+    const data = contract.interface.encodeFunctionData("transferOwnership", [
+      newOwner,
+    ]);
+
     const txHash = await sendTransaction(from, CONTRACT_ADDRESS, data);
     console.log("Transfer ownership transaction sent:", txHash);
-    
+
     const provider = getProvider();
     const receipt = await provider.waitForTransaction(txHash);
-    
+
     return {
       receipt,
-      txHash
+      txHash,
     };
   } catch (error) {
-    console.error('Error transferring ownership:', error);
+    console.error("Error transferring ownership:", error);
     throw error;
   }
 };
@@ -623,25 +671,25 @@ export const transferOwnership = async (signer: ethers.Signer, newOwner: string)
  */
 export const renounceOwnership = async (signer: ethers.Signer) => {
   await ensureCorrectNetwork(signer);
-  
+
   try {
     const contract = getContract(signer);
     const from = await signer.getAddress();
-    
-    const data = contract.interface.encodeFunctionData('renounceOwnership', []);
-    
+
+    const data = contract.interface.encodeFunctionData("renounceOwnership", []);
+
     const txHash = await sendTransaction(from, CONTRACT_ADDRESS, data);
     console.log("Renounce ownership transaction sent:", txHash);
-    
+
     const provider = getProvider();
     const receipt = await provider.waitForTransaction(txHash);
-    
+
     return {
       receipt,
-      txHash
+      txHash,
     };
   } catch (error) {
-    console.error('Error renouncing ownership:', error);
+    console.error("Error renouncing ownership:", error);
     throw error;
   }
-}; 
+};
